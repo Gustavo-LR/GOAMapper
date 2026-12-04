@@ -2,11 +2,12 @@
 
 **An integrated pipeline for homology-based Gene Ontology and protein functional annotation.**
 
-GOAMapper annotates protein or nucleotide sequences using homologous proteins from the UniProt Knowledgebase (UniProtKB). It integrates reference database construction, DIAMOND sequence alignment, Gene Ontology (GO) and protein-name mapping, ontology updating, removal of redundant ancestral GO terms, and hierarchy-based functional classification in a single Python program with an embedded R component.
+GOAMapper annotates protein or nucleotide sequences using homologous proteins from the [UniProt Knowledgebase (UniProtKB)](https://www.uniprot.org/). It integrates reference database construction, DIAMOND sequence alignment, Gene Ontology (GO) and protein-name mapping, ontology updating, removal of redundant ancestral GO terms, and hierarchy-based functional classification in a single Python program with an embedded R component.
 
-The pipeline supports complete annotation from FASTA, reuse of existing BLAST results, local or online UniProtKB annotation retrieval, and independent normalization of previously generated GO annotation tables. It is designed for genome and transcriptome annotation projects, including large datasets processed on Linux servers and high-performance computing (HPC) systems.
+The pipeline supports end-to-end annotation from FASTA files, reuse of existing BLAST results, local or online UniProtKB annotation retrieval, and independent normalization of previously generated GO annotation tables.
 
-GOAMapper produces sequence-level functional annotations and GO hierarchy membership tables for downstream analyses. It does **not** perform GO enrichment, differential expression analysis, or experimental validation of protein function.
+GOAMapper relies on [UniProt](https://www.uniprot.org/) to retrieve GO annotations and protein names from homologous sequences, and on [GO.db](https://bioconductor.org/packages/release/data/annotation/html/GO.db.html) and the [Gene Ontology Resource](https://geneontology.org/) to normalize annotations and perform hierarchy-based functional classification. As these resources are regularly updated, GOAMapper incorporates mechanisms for database version control and ontology updating, enabling researchers to generate annotations based on the latest available biological knowledge.
+
 
 ## Contents
 
