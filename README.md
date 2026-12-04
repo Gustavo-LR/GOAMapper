@@ -48,9 +48,11 @@ GOAMapper relies on [UniProt](https://www.uniprot.org/) to retrieve GO annotatio
 
 ```mermaid
 flowchart TD
-    A0{UniProtKB DAT source}
-    A0 -->|Automatic| A[Automatic UniProtKB DAT download]
-    A0 -->|Local| B[User-supplied DAT files]
+    subgraph DAT[" "]
+        direction LR
+        A[Automatic UniProtKB DAT download] --- X((or)) --- B[User-supplied DAT files]
+    end
+
     A --> C[Parse DAT records]
     B --> C
     C --> D[GO-annotated protein FASTA]
