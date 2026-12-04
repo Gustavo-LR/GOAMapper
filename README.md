@@ -128,7 +128,7 @@ The reusable database and alignment files are written to the working directory b
 If you already have UniProt BLAST hits and want to retrieve annotations online:
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_uniprot.tsv --jobs_server_log
+python3 GOAMapper_v1.py -bu proteome_uniprot.tsv
 ```
 
 This second command does not perform a new alignment or apply the automatic DAT-mode alignment cutoff. Use an appropriately filtered input or explicitly provide `--diamond_cutoff` for compatible TSV results.
