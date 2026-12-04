@@ -950,4 +950,4 @@ GOAMapper integrates the following resources and methods. Cite the relevant unde
 
 ### GOAMapper citation and license
 
-A formal GOAMapper citation and license have not been specified in this documentation. Consult the repository's release information and license file, when available, for the appropriate citation and terms of use.
+The paper about this tools is under development.
