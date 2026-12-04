@@ -199,21 +199,21 @@ Choose one of the following input arrangements:
 
 | Input | Subject identifiers | Use case |
 | --- | --- | --- |
-| `-bu` | `sp\|ACCESSION\|...` or `tr\|ACCESSION\|...` | Combined UniProtKB results, or a single source with explicit tags |
-| `-bs` | Tagged or bare UniProt accessions | Swiss-Prot results |
-| `-bt` | Tagged or bare UniProt accessions | TrEMBL results |
+| `-bu` | `sp\|ACCESSION\|...` or `tr\|ACCESSION\|...` | Combined UniProtKB results, or other bases mixed with TrEMBL/Swiss-Prot |
+| `-bs` | `sp\|ACCESSION\|...` | Swiss-Prot results |
+| `-bt` | `tr\|ACCESSION\|...` | TrEMBL results |
 | `-bs` and `-bt` | Tagged or bare UniProt accessions | Separate Swiss-Prot and TrEMBL search results mapped together |
 
 Do not combine `-bu` with `-bs` or `-bt`. Existing BLAST inputs take precedence over DAT construction and do not trigger a reference database refresh.
 
-**Online mapping:**
+**Online mapping:** If you want to supply an blast that wasn't built with GOAMapper, this software can search the identifiers straight from UniProt server:
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_uniprot_cutoff.tsv --jobs_server_log
+python3 GOAMapper_v1.py -bu proteome_uniprot_cutoff.tsv
 python3 GOAMapper_v1.py -bs swissprot_blast.tsv -bt trembl_blast.tsv
 ```
 
-**Offline mapping:** supply both compatible local reference annotation tables, preferably generated from the same reference release used for the alignments.
+**Offline mapping:** supply both compatible local reference annotation tables, preferably generated with GOAMapper.
 
 ```bash
 python3 GOAMapper_v1.py -bu proteome_rodents_go_cutoff.tsv -goa rodents_go_terms.tsv -pta rodents_protein_names.tsv
@@ -222,18 +222,87 @@ python3 GOAMapper_v1.py -bu proteome_rodents_go_cutoff.tsv -goa rodents_go_terms
 **Hybrid mapping:** supply just one reference table; the missing annotation stage uses the UniProtKB API.
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_uniprot.tsv -goa rodents_go_terms.tsv --jobs_server_log
+python3 GOAMapper_v1.py -bu proteome_uniprot.tsv -goa rodents_go_terms.tsv
 ```
 
 The converse (local protein names with `-pta`, online GO retrieval) is also supported. Local misses do not automatically trigger online supplementation for a stage explicitly assigned to a local table.
 
-**Apply custom cutoffs to existing combined TSV results:**
+### Apply custom cutoffs to BLAST results
+
+GOAMapper allows users to customize alignment filtering criteria through the `--diamond_cutoff` parameter. Custom cutoffs can be specified either at the beginning of the automated annotation workflow, before database downloading and DIAMOND alignment, or when processing previously generated BLAST results.
+
+**Default cutoffs:**
+
+```text
+pident>=35,evalue<=1e-14,qcovhsp>20,scovhsp>20
+```
+
+These default criteria are automatically applied when GOAMapper performs DIAMOND alignments. Previously generated BLAST results are filtered only when `--diamond_cutoff` is explicitly provided.
+
+**Specify custom cutoffs in the automated workflow:**
+
+```bash
+python3 GOAMapper_v1.py --taxon_dat bacteria --in bacteria_species.faa --diamond_cutoff 'pident>=40,evalue<=1e-20,qcovhsp>=50,scovhsp>=50'
+```
+
+GOAMapper validates the cutoff expression before downloading or constructing the reference database and automatically applies the specified criteria to the DIAMOND alignment results.
+
+**Apply custom cutoffs to existing BLAST results:**
 
 ```bash
 python3 GOAMapper_v1.py -bu proteome_uniprot.tsv --diamond_cutoff 'pident>=40,evalue<=1e-20,qcovhsp>=50,scovhsp>=50'
 ```
 
-The quoted expression is interpreted as a conjunction (AND) of comparisons. All requested fields must be present in the TSV. Custom cutoffs on existing results require `-bu` and TSV format, not XML or separate `-bs`/`-bt` inputs.
+The original alignment file is preserved, and the filtered results are saved in a separate file with the `_cutoff.tsv` suffix.
+
+#### Supported alignment fields
+
+The following numerical BLAST/DIAMOND fields can be used to define custom filtering criteria:
+
+| Field | Description |
+|---|---|
+| `pident` | Percentage of identical matches |
+| `evalue` | Expect value (E-value) |
+| `qcovhsp` | Query coverage per high-scoring segment pair (%) |
+| `scovhsp` | Subject coverage per high-scoring segment pair (%) |
+| `bitscore` | Bit score |
+| `length` | Alignment length |
+| `mismatch` | Number of mismatches |
+| `gapopen` | Number of gap openings |
+| `qstart` | Start position of the alignment in the query |
+| `qend` | End position of the alignment in the query |
+| `sstart` | Start position of the alignment in the subject |
+| `send` | End position of the alignment in the subject |
+| `qframe` | Query reading frame |
+| `qlen` | Query sequence length |
+| `slen` | Subject sequence length |
+| `score` | Raw alignment score |
+| `nident` | Number of identical matches |
+| `positive` | Number of positive-scoring matches |
+| `gaps` | Total number of gaps |
+| `ppos` | Percentage of positive-scoring matches |
+| `approx_pident` | Approximate percentage of identical matches |
+
+The last eight fields (`qlen`, `slen`, `score`, `nident`, `positive`, `gaps`, `ppos`, and `approx_pident`) are not included in the default DIAMOND output but are automatically added to the output columns when requested in a custom cutoff during the automated workflow.
+
+#### Supported comparison operators
+
+| Operator | Description |
+|---|---|
+| `>` | Greater than |
+| `>=` | Greater than or equal to |
+| `<` | Less than |
+| `<=` | Less than or equal to |
+| `=` or `==` | Equal to |
+| `!=` | Not equal to |
+
+Multiple comparisons must be separated by commas and are interpreted as a conjunction (AND), meaning that an alignment must satisfy all specified criteria to be retained. Integer, decimal and scientific notation values are supported.
+
+Custom cutoffs replace the default filtering criteria rather than supplementing them. Therefore, all desired filtering conditions should be explicitly specified.
+
+When processing existing BLAST results, all requested fields must be present in the input TSV. For nonstandard column layouts, use `--blast-fields` to specify the column names and their order. The first 12 columns must follow the standard BLAST outfmt 6 format.
+
+Custom filtering of existing alignment results requires `-bu` and TSV format. XML results and separate `-bs`/`-bt` inputs are not supported for this operation.
 
 ### 5. Normalize previously generated GO annotations
 
