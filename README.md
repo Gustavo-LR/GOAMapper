@@ -45,10 +45,14 @@ GOAMapper relies on [UniProt](https://www.uniprot.org/) to retrieve GO annotatio
 
 ### From sequences or existing alignments to functional annotation
 
+
 ```mermaid
 flowchart TD
-    A[Automatic UniProtKB DAT download] --> C[Parse DAT records]
-    B[User-supplied DAT files] --> C
+    A0{UniProtKB DAT source}
+    A0 -->|Automatic| A[Automatic UniProtKB DAT download]
+    A0 -->|Local| B[User-supplied DAT files]
+    A --> C[Parse DAT records]
+    B --> C
     C --> D[GO-annotated protein FASTA]
     C --> E[GO and protein-name reference TSVs]
     D --> F[Build DIAMOND database]
@@ -71,6 +75,7 @@ flowchart TD
     S --> U[GO.db hierarchy classification]
     U --> V[Hierarchy counts and sequence-ID lists]
 ```
+
 
 The alignment and reference stages can be bypassed when suitable BLAST results are already available. Standalone normalization starts directly from a GO annotation table. The full hierarchy branch applies to a single complete GOAMapper-format table; independent tables produce individual updated files instead.
 
