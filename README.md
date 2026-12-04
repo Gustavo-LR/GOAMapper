@@ -143,7 +143,7 @@ The `--taxon_dat` option selects a UniProtKB taxonomic division:
 
 `uniprot` selects complete UniProtKB rather than a taxonomic subdivision. The choice specifies the **reference database**, not the taxonomic identity of the queries.
 
-By default both reviewed Swiss-Prot and unreviewed TrEMBL records are used. Select one source with `--dat_source`:
+By default both reviewed Swiss-Prot and unreviewed TrEMBL records are used. If you want to use only TrEMBL or Swiss-Prot, select with `--dat_source`:
 
 ```bash
 python3 GOAMapper_v1.py --taxon_dat rodents --in proteome.fasta -t 24
