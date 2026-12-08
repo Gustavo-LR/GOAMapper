@@ -92,9 +92,13 @@ The alignment and reference stages can be bypassed when suitable BLAST results a
 Download `GOAMapper_v1.py` from this repository and open a terminal in its directory. All examples use the release script filename `GOAMapper_v1.py`.
 
 ```bash
-conda create -n GOAMapper python=3.11 -y
+conda create -n GOAMapper --no-default-packages -y
 conda activate GOAMapper
+conda install python=3.11 -y
+wget https://github.com/Gustavo-LR/GOAMapper/releases/latest/download/GOAMapper.py
 python3 GOAMapper_v1.py --install
+conda deactivate
+conda activate GOAMapper
 ```
 
 The integrated installer uses `conda-forge` and `bioconda` with strict channel priority. It installs or repairs Python dependencies (`biopython`, `numpy`, `pandas`, `scipy`, `statsmodels`, `xlsxwriter`, `requests`, `aiohttp`, `tqdm`), DIAMOND, Wget, R and GO.db, with additional build dependencies when necessary. It checks the official Bioconductor GO.db release and can attempt an installation from within R if the required version is not available through Conda.
