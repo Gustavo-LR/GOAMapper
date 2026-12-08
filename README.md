@@ -89,14 +89,14 @@ The alignment and reference stages can be bypassed when suitable BLAST results a
 
 ### Install in a dedicated Conda environment
 
-Download `GOAMapper_v1.py` from this repository and open a terminal in its directory. All examples use the release script filename `GOAMapper_v1.py`.
+Download `GOAMapper.py` from this repository and open a terminal in its directory. All examples use the release script filename `GOAMapper.py`.
 
 ```bash
 conda create -n GOAMapper --no-default-packages -y
 conda activate GOAMapper
 conda install python=3.11 -y
 wget https://github.com/Gustavo-LR/GOAMapper/releases/latest/download/GOAMapper.py
-python3 GOAMapper_v1.py --install
+python3 GOAMapper.py --install
 conda deactivate
 conda activate GOAMapper
 ```
@@ -110,19 +110,19 @@ Verify the installation:
 
 ```bash
 python3 --version
-python3 GOAMapper_v1.py --help
+python3 GOAMapper.py --help
 diamond version
 Rscript -e 'library(GO.db); print(packageVersion("GO.db"))'
 ```
 
-To check or update the dependencies later, activate the same environment and run `python3 GOAMapper_v1.py --install` again. Normal annotation runs check the installed GO.db version and warn when an update is available, but do not install R packages automatically.
+To check or update the dependencies later, activate the same environment and run `python3 GOAMapper.py --install` again. Normal annotation runs check the installed GO.db version and warn when an update is available, but do not install R packages automatically.
 
 ## Quick start
 
 Annotate a proteome with the UniProtKB plant taxonomic division using 24 threads:
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat plants --in proteome.fasta.gz -t 24
+python3 GOAMapper.py --taxon_dat plants --in proteome.fasta.gz -t 24
 ```
 
 On the first run, GOAMapper downloads Swiss-Prot and TrEMBL DAT files, extracts the reference annotations and GO-annotated protein sequences, builds a DIAMOND database, searches the input proteome, filters the alignments, and generates the final annotation and hierarchy files. On subsequent runs it can reuse the compatible local reference set, subject to release checks.
@@ -132,7 +132,7 @@ The reusable database and alignment files are written to the working directory b
 If you already have UniProt BLAST hits and want to retrieve annotations online:
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_uniprot.tsv
+python3 GOAMapper.py -bu proteome_uniprot.tsv
 ```
 
 This second command does not perform a new alignment or apply the automatic DAT-mode alignment cutoff. Use an appropriately filtered input or explicitly provide `--diamond_cutoff` for compatible TSV results.
@@ -150,15 +150,15 @@ The `--taxon_dat` option selects a UniProtKB taxonomic division:
 By default both reviewed Swiss-Prot and unreviewed TrEMBL records are used. If you want to use only TrEMBL or Swiss-Prot, select with `--dat_source`:
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat rodents --in proteome.fasta -t 24
-python3 GOAMapper_v1.py --taxon_dat plants --dat_source swissprot --in proteome.fasta -t 24
-python3 GOAMapper_v1.py --taxon_dat plants --dat_source trembl --in proteome.fasta -t 24
+python3 GOAMapper.py --taxon_dat rodents --in proteome.fasta -t 24
+python3 GOAMapper.py --taxon_dat plants --dat_source swissprot --in proteome.fasta -t 24
+python3 GOAMapper.py --taxon_dat plants --dat_source trembl --in proteome.fasta -t 24
 ```
 
 Annotate nucleotide sequences with translated searches:
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat plants --in transcripts.fasta.gz --input_type nucleotide -t 24
+python3 GOAMapper.py --taxon_dat plants --in transcripts.fasta.gz --input_type nucleotide -t 24
 ```
 
 Protein input uses DIAMOND `blastp`; nucleotide input uses `blastx`. FASTA type is automatically detected unless explicitly specified. Choose the reference division and review status according to the diversity and quality of homologs required for the research question; a smaller database can omit informative homologs.
@@ -168,7 +168,7 @@ Protein input uses DIAMOND `blastp`; nucleotide input uses `blastx`. FASTA type 
 Omit `--in` to prepare only the DIAMOND database, GO reference table, protein-name reference table, and release metadata:
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat rodents -t 24
+python3 GOAMapper.py --taxon_dat rodents -t 24
 ```
 
 The pipeline requests confirmation before constructing a new database in this mode (unless a rebuild has already been approved or forced). An existing compatible reference set can be reused without construction. No query annotation or hierarchy classification is performed.
@@ -176,7 +176,7 @@ The pipeline requests confirmation before constructing a new database in this mo
 To force a fresh automatic download and rebuild, even if the existing release is current:
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat rodents --force_dat_update -t 24
+python3 GOAMapper.py --taxon_dat rodents --force_dat_update -t 24
 ```
 
 ### 3. Use local UniProtKB DAT files
@@ -184,15 +184,15 @@ python3 GOAMapper_v1.py --taxon_dat rodents --force_dat_update -t 24
 Supply reviewed and/or unreviewed DAT files explicitly. Both plain `.dat` and gzip-compressed `.dat.gz` files are supported.
 
 ```bash
-python3 GOAMapper_v1.py --spdat uniprot_sprot.dat.gz --trdat uniprot_trembl.dat.gz --in proteome.fasta -t 24
-python3 GOAMapper_v1.py --spdat uniprot_sprot.dat.gz --in proteome.fasta -t 24
-python3 GOAMapper_v1.py --trdat uniprot_trembl.dat.gz --in proteome.fasta -t 24
+python3 GOAMapper.py --spdat uniprot_sprot.dat.gz --trdat uniprot_trembl.dat.gz --in proteome.fasta -t 24
+python3 GOAMapper.py --spdat uniprot_sprot.dat.gz --in proteome.fasta -t 24
+python3 GOAMapper.py --trdat uniprot_trembl.dat.gz --in proteome.fasta -t 24
 ```
 
 Use `--dat` to infer review status from the first `ID` record. Each DAT file must contain a single review-status category. Repeat `--spdat`, `--trdat`, or `--dat` to provide multiple files.
 
 ```bash
-python3 GOAMapper_v1.py --dat reviewed.dat.gz --dat unreviewed.dat.gz --in proteome.fasta -t 24
+python3 GOAMapper.py --dat reviewed.dat.gz --dat unreviewed.dat.gz --in proteome.fasta -t 24
 ```
 
 Local DAT files are preserved, their release is recorded as unknown, and official download checksum verification is not applied. Local DAT mode builds a new reference set using the supplied files rather than reusing an existing automatic reference. Do not combine automatic taxon selection with local DAT inputs. Both annotation reference tables are generated internally; external `-goa` and `-pta` inputs are not needed or accepted in DAT mode.
@@ -213,20 +213,20 @@ Do not combine `-bu` with `-bs` or `-bt`. Existing BLAST inputs take precedence 
 **Online mapping:** If you want to supply an blast that wasn't built with GOAMapper, this software can search the identifiers straight from UniProt server:
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_uniprot_cutoff.tsv
-python3 GOAMapper_v1.py -bs swissprot_blast.tsv -bt trembl_blast.tsv
+python3 GOAMapper.py -bu proteome_uniprot_cutoff.tsv
+python3 GOAMapper.py -bs swissprot_blast.tsv -bt trembl_blast.tsv
 ```
 
 **Offline mapping:** supply both compatible local reference annotation tables, preferably generated with GOAMapper.
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_rodents_go_cutoff.tsv -goa rodents_go_terms.tsv -pta rodents_protein_names.tsv
+python3 GOAMapper.py -bu proteome_rodents_go_cutoff.tsv -goa rodents_go_terms.tsv -pta rodents_protein_names.tsv
 ```
 
 **Hybrid mapping:** supply just one reference table; the missing annotation stage uses the UniProtKB API.
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_uniprot.tsv -goa rodents_go_terms.tsv
+python3 GOAMapper.py -bu proteome_uniprot.tsv -goa rodents_go_terms.tsv
 ```
 
 The converse (local protein names with `-pta`, online GO retrieval) is also supported. Local misses do not automatically trigger online supplementation for a stage explicitly assigned to a local table.
@@ -246,7 +246,7 @@ These default criteria are automatically applied when GOAMapper performs DIAMOND
 **Specify custom cutoffs in the automated workflow:**
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat bacteria --in bacteria_species.faa --diamond_cutoff 'pident>=40,evalue<=1e-20,qcovhsp>=50,scovhsp>=50'
+python3 GOAMapper.py --taxon_dat bacteria --in bacteria_species.faa --diamond_cutoff 'pident>=40,evalue<=1e-20,qcovhsp>=50,scovhsp>=50'
 ```
 
 GOAMapper validates the cutoff expression before downloading or constructing the reference database and automatically applies the specified criteria to the DIAMOND alignment results.
@@ -254,7 +254,7 @@ GOAMapper validates the cutoff expression before downloading or constructing the
 **Apply custom cutoffs to existing BLAST results:**
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_uniprot.tsv --diamond_cutoff 'pident>=40,evalue<=1e-20,qcovhsp>=50,scovhsp>=50'
+python3 GOAMapper.py -bu proteome_uniprot.tsv --diamond_cutoff 'pident>=40,evalue<=1e-20,qcovhsp>=50,scovhsp>=50'
 ```
 
 The original alignment file is preserved, and the filtered results are saved in a separate file with the `_cutoff.tsv` suffix.
@@ -313,7 +313,7 @@ Custom filtering of existing alignment results requires `-bu` and TSV format. XM
 To update an existing complete five-column GOAMapper query table, remove redundant ancestors and generate new hierarchy outputs without BLAST or UniProtKB annotation retrieval:
 
 ```bash
-python3 GOAMapper_v1.py --update_normalize_go_annotation previous_GO_unfiltered.tsv
+python3 GOAMapper.py --update_normalize_go_annotation previous_GO_unfiltered.tsv
 ```
 
 A single table with the exact header `accession`, `go_terms`, `BP`, `MF`, `CC` generates four final filtered tables, three hierarchy tables, hierarchy membership files, and GO change reports in a new run directory. Older complete-table filename conventions are also recognized. The input is not modified or deleted.
@@ -321,7 +321,7 @@ A single table with the exact header `accession`, `go_terms`, `BP`, `MF`, `CC` g
 Independent tables containing sequence IDs in column 1 and comma-separated GO IDs in column 2 can also be processed:
 
 ```bash
-python3 GOAMapper_v1.py --update_normalize_go_annotation biological_process.tsv molecular_function.tsv cellular_component.tsv
+python3 GOAMapper.py --update_normalize_go_annotation biological_process.tsv molecular_function.tsv cellular_component.tsv
 ```
 
 When multiple tables or a non-complete table are supplied, GOAMapper produces independent `*_updated.tsv` files beside the respective inputs (or in `-o`). These files undergo ontology updating and ancestor filtering, but this mode does not produce the full hierarchy and audit output set. Do not combine standalone normalization with mapping inputs or `--skip_normalization`.
@@ -331,25 +331,25 @@ When multiple tables or a non-complete table are supplied, GOAMapper produces in
 Keep raw, ontology-updated and final filtered GO tables:
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat plants --in proteome.fasta -t 24 --keep_unfiltered
+python3 GOAMapper.py --taxon_dat plants --in proteome.fasta -t 24 --keep_unfiltered
 ```
 
 Skip the entire GO normalization and hierarchy stage, retaining only raw annotation mapping and best-hit names:
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_uniprot.tsv --skip_normalization
+python3 GOAMapper.py -bu proteome_uniprot.tsv --skip_normalization
 ```
 
 Choose an explicit output directory for all generated files:
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat plants --in proteome.fasta -t 24 -o plant_annotation
+python3 GOAMapper.py --taxon_dat plants --in proteome.fasta -t 24 -o plant_annotation
 ```
 
 Force an online-versus-local annotation comparison and write detailed diagnostics:
 
 ```bash
-python3 GOAMapper_v1.py -bu proteome_rodents_go_cutoff.tsv -goa rodents_go_terms.tsv -pta rodents_protein_names.tsv --diagnostic-go-reference --jobs_server_log
+python3 GOAMapper.py -bu proteome_rodents_go_cutoff.tsv -goa rodents_go_terms.tsv -pta rodents_protein_names.tsv --diagnostic-go-reference --jobs_server_log
 ```
 
 This diagnostic mode retrieves GO and protein names online, compares them against both local reference tables, and uses the **online results** for output. It can also be enabled in DAT mode with the automatically generated references. It is intended for testing and investigating discrepancies, not for ordinary online recovery.
@@ -397,7 +397,7 @@ The program infers TSV or XML1 from the filename (names containing `xml` are tre
 For existing TSVs with nonstandard extra columns, provide their order when applying cutoffs. Example for a 14-column table ending in `qlen` and `slen`:
 
 ```bash
-python3 GOAMapper_v1.py -bu custom_hits.tsv --blast-fields 'qseqid,sseqid,pident,length,mismatch,gapopen,qstart,qend,sstart,send,evalue,bitscore,qlen,slen' --diamond_cutoff 'pident>=35,evalue<=1e-14,qlen>=100'
+python3 GOAMapper.py -bu custom_hits.tsv --blast-fields 'qseqid,sseqid,pident,length,mismatch,gapopen,qstart,qend,sstart,send,evalue,bitscore,qlen,slen' --diamond_cutoff 'pident>=35,evalue<=1e-14,qlen>=100'
 ```
 
 Without `--blast-fields`, existing cutoff input with 12–15 columns is assumed to contain the corresponding prefix of the default field order. Column definitions must be unique, with the standard first 12 columns unchanged.
@@ -629,7 +629,7 @@ The OBO release and GO.db version are independent resources and may not be synch
 For the command:
 
 ```bash
-python3 GOAMapper_v1.py --taxon_dat rodents --in proteome.fasta -t 24
+python3 GOAMapper.py --taxon_dat rodents --in proteome.fasta -t 24
 ```
 
 A successful default run in a new working directory produces a structure similar to:
@@ -763,7 +763,7 @@ The normalization summary distinguishes **distinct GO identifiers** from **seque
 
 ## Command-line reference
 
-Run `python3 GOAMapper_v1.py --help` for the authoritative CLI and the default thread count on your system. The tables below include the primary option spellings and supported aliases.
+Run `python3 GOAMapper.py --help` for the authoritative CLI and the default thread count on your system. The tables below include the primary option spellings and supported aliases.
 
 ### Input and reference construction
 
