@@ -79,17 +79,9 @@ The alignment and reference stages can be bypassed when suitable BLAST results a
 
 ### Requirements
 
-- A Linux/Conda environment is recommended. The DAT workflow uses POSIX file locking (`fcntl`); native Windows support has not been established.
-- Conda (for example, [Miniconda](https://docs.conda.io/projects/miniconda/en/latest/)).
-- Python **3.11**, the version targeted by the dependency installer.
-- R with Bioconductor `GO.db` and its dependencies, including `AnnotationDbi`, for GO normalization and hierarchy classification.
-- DIAMOND for reference database construction and sequence alignment; GNU Wget for automatic UniProt DAT downloads.
-- Internet access for automated downloads, installation, release checks, online annotation, and retrieval of the current GO ontology. Local mapping avoids UniProtKB annotation API calls but does not make the entire default workflow network-independent.
-- Sufficient CPU, RAM, disk space and filesystem capacity for the selected reference and query dataset. Large UniProtKB divisions and full hierarchy outputs can require substantial resources.
+- Linux with conda environment.
 
 ### Install in a dedicated Conda environment
-
-Download `GOAMapper.py` from this repository and open a terminal in its directory. All examples use the release script filename `GOAMapper.py`.
 
 ```bash
 conda create -n GOAMapper --no-default-packages -y
